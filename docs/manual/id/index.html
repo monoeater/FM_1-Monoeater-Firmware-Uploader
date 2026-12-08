@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Manual Monoeater Uploader</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: a gear manual — terse, exact, stage-ready.
+   IDEA: the fold-out quick-start sheet that ships in a synth box.
+   PICTURE: the app window itself, drawn large, with numbered callouts.
+   COLOUR and TYPE: the app's charcoal and signal orange; Archivo + JetBrains Mono for keys and IDs.
+   LAYOUT: landscape spread on screen (window left, legend right, then a 3-column sheet); one portrait column in print. */
+:root{color-scheme:dark;--bg:#0e0f11;--paper:#17181b;--ink:#ece9e4;--dim:#9a968f;--rule:#2a2c31;--or:#ff5a2e;--or-ink:#ff7a55;--ok:#3fae55}
+html{scroll-padding-top:64px}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
+code,kbd,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.86em}
+kbd{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-bottom-width:2px;border-radius:5px;background:var(--paper);white-space:nowrap}
+.wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+<style>@page{size:A4 portrait;margin:10mm 12mm}@media print{.card p,.card li,.steps b,.legend span{font-size:9.5pt}.steps span,table,.warn,.note{font-size:8.5pt}.steps li{padding-bottom:4px}.legend li{padding-bottom:7px}.card{margin-bottom:5mm}.hero h1{font-size:24pt}#trouble{break-inside:auto}#trouble td{padding:4px 0}pre{margin:4px 0 6px}.card h2{font-size:13pt;margin-bottom:6px}.sheet{padding-top:8px}.spread{padding:8px 0 8px}body{line-height:1.45}}</style>
+</head>
+<body>
+
+<style>
+.hero{padding:40px 0 28px;display:grid;grid-template-columns:minmax(0,1fr) auto;gap:24px;align-items:end;border-bottom:1px solid var(--rule)}
+.hero h1{font-size:clamp(34px,4.4vw,52px)}
+.hero h1 span{display:block;font-size:.42em;color:var(--or-ink);font-weight:600;margin-bottom:8px}
+.hero p{margin:12px 0 0;color:var(--dim);max-width:60ch}
+.meta{color:var(--dim);font-size:14px;text-align:right}
+.toc{display:flex;flex-wrap:wrap;gap:6px 18px;padding:14px 0;font-size:14px}
+.toc a{color:var(--ink);text-decoration:none;border-bottom:1px solid var(--rule)}
+.toc a:hover{border-color:var(--or)}
+@media(max-width:600px){.hero{grid-template-columns:1fr}.meta{text-align:left}}
+</style>
+<style>
+.sitenav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.sitenav .wrap{display:flex;align-items:center;gap:16px;height:56px}
+.sitenav .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800}
+.sitenav .brand i{width:12px;height:12px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px #5a2a1d}
+.sitenav .r{margin-left:auto;display:flex;gap:6px;flex:none}
+.sitenav .r a{font-size:14px;color:var(--dim);text-decoration:none;padding:6px 10px;border-radius:6px}
+.sitenav .r a:hover{color:var(--ink);background:var(--paper)}
+.sitenav .r a.dl{color:#140804;background:var(--or);font-weight:700}
+.lang{display:flex;gap:2px;flex:none;font-size:13px;font-weight:700}
+.lang a,.lang b{padding:5px 8px;border-radius:6px;text-decoration:none}
+.lang a{color:var(--dim)}.lang a:hover{color:var(--ink);background:var(--raise,var(--paper))}
+.lang b{color:#140804;background:var(--ink)}
+@media(max-width:480px){.sitenav .r a.pdf{display:none}}
+</style>
+<nav class="sitenav"><div class="wrap">
+  <a class="brand" href="../../id/"><i></i>Monoeater Uploader</a>
+  <div class="r"><div class="lang" aria-label="Bahasa"><a href="../" hreflang="en" lang="en">EN</a><b aria-current="true">ID</b></div><a class="pdf" href="../../Monoeater-Uploader-Manual-id.pdf">PDF</a><a class="dl" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Unduh</a></div>
+</div></nav>
+<header class="wrap">
+  <div class="hero">
+    <div>
+      <h1><span>Monoeater Uploader</span>Ganti firmware FM-1 tanpa repot</h1>
+      <p>Pilih firmware dari daftar, tekan dua kali, dan FM-1 menyala kembali dengan firmware itu. Suara lain yang Anda mainkan tetap berbunyi.</p>
+    </div>
+    <div class="meta">Windows · Python 3.12<br>Manual, Desember 2026</div>
+  </div>
+  <nav class="toc"><a href="#window">Jendela</a><a href="#setup">Persiapan</a><a href="#flash">Flash</a><a href="#keys">Tombol</a><a href="#stage">Saat tampil</a><a href="#trouble">Mengatasi masalah</a></nav>
+</header>
+
+<style>
+.spread{display:grid;grid-template-columns:minmax(0,440px) minmax(0,1fr);gap:clamp(24px,4vw,56px);padding:28px 0 36px;align-items:start}
+.app{position:relative;background:#101113;color:#e9e6e1;border-radius:12px;padding:18px 18px 16px;font-family:"Segoe UI",Archivo,sans-serif;box-shadow:0 1px 0 #ffffff14 inset,0 18px 40px -18px #0008;border:1px solid #2a2c31}
+.a-top{display:flex;justify-content:space-between;align-items:flex-start}
+.a-k{font-size:10px;font-weight:700;color:var(--or);letter-spacing:.02em}
+.a-t{font-size:22px;font-weight:700;line-height:1.1}
+.chip{display:inline-block;background:#17181b;color:#8a8780;font-size:10px;font-weight:700;padding:4px 9px;margin-left:5px}
+.chip.ok{color:#7ddc8a}
+.a-f{display:flex;justify-content:space-between;align-items:center;margin:10px 0 8px;font:10px "JetBrains Mono",monospace;color:#8a8780}
+.list{background:#17181b;border:1px solid #2a2c31}
+.row{display:flex;align-items:center;gap:8px;padding:7px 10px 7px 0;border-left:3px solid transparent}
+.row+.row{border-top:1px solid #101113}
+.row.sel{background:#24262b;border-left-color:var(--or)}
+.row .n{width:26px;text-align:right;font:11px "JetBrains Mono",monospace;color:#55534f}
+.row.sel .n{color:var(--or)}
+.row b{display:block;font-size:14px}
+.row small{display:block;font:9.5px "JetBrains Mono",monospace;color:#8a8780}
+.row .tag{margin-left:auto;font-size:9px;font-weight:700;color:#7ddc8a}
+.up{font-size:10px;font-weight:700;background:#5a2a1d;padding:6px 0;width:74px;text-align:center;flex:none}
+.row .tag+.up{margin-left:0}.row>div{flex:1}
+.up.cf{background:var(--or);color:#140804}
+.big{margin-top:12px;background:var(--or);color:#140804;font-weight:700;text-align:center;padding:11px;font-size:14px}
+.bar{height:4px;background:#2a2c31;margin:10px 0 6px}.bar i{display:block;height:100%;width:58%;background:var(--or)}
+.st{font:11px "JetBrains Mono",monospace;color:#8a8780}
+.co{position:absolute;width:22px;height:22px;border-radius:50%;background:var(--or);color:#140804;font:700 12px/22px Archivo,sans-serif;text-align:center;box-shadow:0 0 0 3px #101113}
+.legend{list-style:none;margin:0;padding:0;counter-reset:c}
+.legend li{position:relative;padding:0 0 14px 38px;counter-increment:c}
+.legend li::before{content:counter(c);position:absolute;left:0;top:1px;width:24px;height:24px;border-radius:50%;background:var(--or);color:#140804;font:700 12px/24px Archivo,sans-serif;text-align:center}
+.legend b{display:block}
+.legend span{color:var(--dim);font-size:15px}
+.sec-h{font-size:clamp(24px,2.4vw,30px);margin-bottom:16px}
+.note{font-size:13px;color:var(--dim);margin-top:10px}
+.gtk{margin-top:28px;padding-top:20px;border-top:1px solid var(--rule)}
+@media(max-width:820px){.spread{grid-template-columns:1fr}}
+</style>
+<section class="wrap" id="window">
+  <div class="spread">
+    <figure style="margin:0">
+      <div class="app" aria-label="Gambar jendela Uploader">
+        <div class="a-top">
+          <div><div class="a-k">MONOEATER</div><div class="a-t">Uploader</div></div>
+          <div><span class="chip ok">● FM-1_6700</span><span class="chip">PIN</span></div>
+        </div>
+        <div class="a-f"><span>C:\Users\Michael\Monoeater-Uploader\firmwares</span><span class="chip">FOLDER</span></div>
+        <div class="list">
+          <div class="row"><span class="n">1</span><div><b>chronos</b><small>FM-1_6700 · 597 KB · 05 Nov</small></div><span class="up">UPLOAD</span></div>
+          <div class="row"><span class="n">2</span><div><b>Monodrone</b><small>FM-1_6700 · 597 KB · 05 Nov</small></div><span class="tag" style="position:relative">ON FM-1<span class="co" style="left:-30px;top:-5px">5</span></span><span class="up">UPLOAD</span></div>
+          <div class="row sel"><span class="n">3</span><div><b>Monoeater-Harsh</b><small>FM-1_6700 · 597 KB · 29 Oct</small></div><span class="up cf">CONFIRM</span></div>
+        </div>
+        <div class="big">PRESS AGAIN → Monoeater-Harsh</div>
+        <div class="bar"><i></i></div>
+        <div class="st">ready</div>
+        <span class="co" style="right:-10px;top:12px">1</span>
+        <span class="co" style="left:-10px;top:62px">2</span>
+        <span class="co" style="left:-10px;top:142px">3</span>
+        <span class="co" style="right:-10px;top:208px">4</span>
+        
+        <span class="co" style="right:-10px;top:285px">6</span>
+      </div>
+      <figcaption class="note">Jendela saat sedang disiapkan: Monoeater-Harsh menunggu tekanan kedua. Nama file dan tanggal hanya contoh.</figcaption>
+    <div class="card gtk">
+      <h2>Perlu diketahui</h2>
+      <ul>
+        <li>Aplikasi ini memakai installer milik fm1-base, <code>fm1_install.py</code>, jadi flash dari sini sama dengan menjalankan <code>fm1_install.py --force</code> lewat command line.</li>
+        <li>Jendela membesar mengikuti panjang daftar, paling tinggi setinggi layar; lebih dari itu daftar bisa digulir dan tombol FLASH tetap terlihat.</li>
+        <li>Pengaturan disimpan di <code>uploader.json</code>: folder, ukuran dan posisi jendela, pin, dan firmware yang terakhir di-flash. Hapus file itu untuk mulai dari awal.</li>
+        <li>Risiko memasang firmware custom ditanggung sendiri; simpan file firmware bawaan M-VAVE untuk berjaga-jaga.</li>
+      </ul>
+    </div>
+    </figure>
+    <div>
+      <h2 class="sec-h">Jendela</h2>
+      <ol class="legend">
+        <li><b>Label perangkat dan PIN</b><span>Hijau: FM-1 menjawab dan ini ID firmware-nya. Kuning: FM-1 dalam mode update. Abu-abu: tidak ditemukan. Klik untuk memeriksa lagi. PIN menjaga jendela tetap di atas DAW Anda.</span></li>
+        <li><b>Folder</b><span>Tempat aplikasi mencari file <code>.fwsc</code>. FOLDER untuk memilih folder lain. Daftar diperbarui sendiri saat file ditambah atau dihapus.</span></li>
+        <li><b>Baris firmware</b><span>Angkanya adalah tombol pintasnya (1–9). Di bawah nama: ID firmware, ukuran, dan tanggalnya. Klik sebuah baris untuk memilihnya.</span></li>
+        <li><b>UPLOAD / CONFIRM</b><span>Klik sekali dan tombol berubah menjadi CONFIRM selama 2,5 detik. Klik lagi untuk flash. Jika dibiarkan sampai waktunya habis, flash batal.</span></li>
+        <li><b>ON FM-1</b><span>Firmware yang terakhir di-flash oleh aplikasi ini. Banyak build fm1-base memakai ID yang sama, jadi label perangkat saja tidak bisa membedakannya.</span></li>
+        <li><b>Tombol besar, bar, dan status</b><span>Mem-flash baris yang dipilih, dengan dua tekanan seperti Enter. Bar dan baris di bawahnya menunjukkan setiap tahap dan detik yang sudah berlalu.</span></li>
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+.sheet{border-top:1px solid var(--rule);padding:32px 0 8px;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:clamp(20px,3vw,44px)}
+.card h2{font-size:22px;margin-bottom:12px}
+.card p,.card li{font-size:15px}
+.card p{margin:0 0 10px}
+.card ol,.card ul{margin:0 0 10px;padding-left:20px}
+.card li{margin-bottom:6px}
+pre{margin:6px 0 10px;padding:10px 12px;background:var(--paper);border:1px solid var(--rule);border-radius:6px;overflow-x:auto;font-size:13px}
+.steps{list-style:none;padding:0;margin:0;border-left:2px solid var(--rule)}
+.steps li{position:relative;padding:0 0 12px 18px}
+.steps li::before{content:"";position:absolute;left:-6px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--paper);border:2px solid var(--or)}
+.steps li:last-child::before{background:var(--ok);border-color:var(--ok)}
+.steps b{display:block;font-size:15px}
+.steps span{color:var(--dim);font-size:14px}
+.warn{border-left:3px solid var(--or);padding:8px 12px;background:var(--paper);font-size:14px;margin:10px 0}
+table{border-collapse:collapse;width:100%;font-size:14px}
+td{padding:7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+td:first-child{width:44%;padding-right:10px}
+#keys td:first-child{white-space:nowrap}
+#trouble td:first-child{width:40%;font-weight:600}
+@media(max-width:980px){.sheet{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){.sheet{grid-template-columns:1fr}}
+</style>
+<section class="wrap">
+  <div class="sheet">
+    <div class="card" id="setup">
+      <h2>Persiapan</h2>
+      <ol>
+        <li>Pasang Python 3.12 dari python.org (sudah termasuk pustaka jendelanya), lalu komponen MIDI-nya:
+          <pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></li>
+        <li>Taruh file <code>.fwsc</code> Anda di folder <code>firmwares</code> di sebelah aplikasi.</li>
+        <li>Klik dua kali <b>Monoeater-Uploader.bat</b>.</li>
+        <li>Colokkan FM-1 dengan kabel data USB. Label perangkat seharusnya berubah hijau.</li>
+      </ol>
+      <p class="note">Folder aplikasi berisi <code>uploader.pyw</code>, <code>fm1_install.py</code> (installer milik fm1-base), file peluncur, <code>firmwares\</code>, dan <code>uploader.json</code> (pengaturan Anda).</p>
+    </div>
+
+    <div class="card" id="flash">
+      <h2>Flash</h2>
+      <p>Siapkan dengan UPLOAD atau Enter, konfirmasi dengan tekanan kedua. Lalu baris status melewati tahap-tahap ini:</p>
+      <ol class="steps">
+        <li><b>Connecting</b><span>mencari FM-1 lewat USB-MIDI</span></li>
+        <li><b>Checking package</b><span>firmware yang sedang berjalan membaca file dan menyetujui update</span></li>
+        <li><b>Switching to update mode</b><span>label perangkat berubah kuning</span></li>
+        <li><b>Writing 0–100%</b><span>tahap terlama; jangan cabut kabelnya</span></li>
+        <li><b>Restarting</b><span>FM-1 menyala ulang dengan firmware baru</span></li>
+        <li><b>Done in N s</b><span>label kembali hijau, ON FM-1 pindah ke baris ini</span></li>
+      </ol>
+      <div class="warn">FM-1 diam sejak "switching" sampai "done". Aplikasi tidak bisa mengubah itu; synth-nya sedang menulis ulang dirinya sendiri.</div>
+    </div>
+
+    <div class="card" id="keys">
+      <h2>Tombol</h2>
+      <table>
+        <tr><td><kbd>↑</kbd> <kbd>↓</kbd> or <kbd>1</kbd>–<kbd>9</kbd></td><td>memilih firmware</td></tr>
+        <tr><td><kbd>Enter</kbd> <kbd>Enter</kbd></td><td>flash firmware yang dipilih</td></tr>
+        <tr><td>UPLOAD, lalu CONFIRM</td><td>flash baris itu</td></tr>
+        <tr><td><kbd>Esc</kbd></td><td>membatalkan flash yang sudah disiapkan</td></tr>
+        <tr><td><kbd>F5</kbd></td><td>memindai ulang folder dan memeriksa FM-1</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>O</kbd></td><td>memilih folder</td></tr>
+        <tr><td><kbd>Ctrl</kbd>+<kbd>T</kbd></td><td>jendela selalu di atas</td></tr>
+      </table>
+      <p class="note">Setelah penulisan dimulai, flash tidak bisa dibatalkan, dan jendela tidak bisa ditutup sampai selesai.</p>
+    </div>
+
+    <div class="card" id="stage">
+      <h2>Saat tampil</h2>
+      <ul>
+        <li><b>Bebaskan port MIDI.</b> Windows hanya mengizinkan satu program memakai port MIDI FM-1 dalam satu waktu. Matikan FM-1 di pengaturan MIDI DAW Anda, kalau tidak aplikasi tidak bisa menemukannya. Perangkat lain tidak terpengaruh.</li>
+        <li><b>Isi jedanya.</b> Rencanakan bagian di mana suara lain mengisi penampilan selama FM-1 menulis ulang dirinya.</li>
+        <li><b>Atur urutan.</b> Daftar diurutkan menurut abjad, jadi beri nama file <code>1-harsh.fwsc</code>, <code>2-drone.fwsc</code> agar tombol angka sesuai urutan penampilan Anda.</li>
+        <li><b>Sematkan</b> dengan <kbd>Ctrl</kbd>+<kbd>T</kbd> agar tetap di atas DAW Anda.</li>
+        <li>Aplikasi tidak melakukan apa pun saat menganggur dan berjalan dengan prioritas rendah, jadi audio Anda tetap mendapat CPU.</li>
+      </ul>
+    </div>
+
+    <div class="card" id="trouble">
+      <h2>Mengatasi masalah</h2>
+      <table>
+        <tr><td>FM-1 not found</td><td>Pastikan kabelnya bisa membawa data, dan tidak ada aplikasi lain yang membuka port MIDI FM-1. Tekan <kbd>F5</kbd>.</td></tr>
+        <tr><td>"needs mido and python-rtmidi"</td><td>Jalankan perintah pip dari bagian Persiapan.</td></tr>
+        <tr><td>Berhenti saat menulis</td><td>Flash lagi. FM-1 menunggu dalam mode update sampai penulisan selesai.</td></tr>
+        <tr><td>"did not come back"</td><td>Matikan lalu nyalakan lagi FM-1.</td></tr>
+        <tr><td>Kembali ke bawaan</td><td>Tahan <b>OCT−</b> saat menyalakan, lalu instal firmware M-VAVE.</td></tr>
+      </table>
+    </div>
+
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 32px;color:var(--dim);font-size:13px}
+@page{size:A4 portrait;margin:13mm 14mm}
+@media print{
+  :root{color-scheme:light;--bg:#fff;--paper:#f7f6f4;--ink:#111;--dim:#555;--rule:#d9d5cf;--or-ink:#c63b14}
+  body{font-size:11pt;background:#fff}
+  .wrap{max-width:none;padding:0}
+  .toc,.sitenav{display:none}
+  .hero{padding:0 0 12px}
+  .hero h1{font-size:26pt}
+  .spread{grid-template-columns:86mm minmax(0,1fr);gap:9mm;padding:14px 0 16px}
+  .app{box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .co,.legend li::before,.steps li::before,.up,.big,.bar i{-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .legend span{font-size:10pt}
+  .legend li{padding-bottom:9px}
+  .sheet{display:block;columns:2;column-gap:9mm;padding-top:14px}
+  .card{break-inside:avoid;margin-bottom:6mm}
+  .steps li{padding-bottom:6px}
+  .card h2{font-size:15pt}
+  .card p,.card li,.steps b{font-size:10pt}
+  .steps span,table,.warn,.note{font-size:9pt}
+  pre{font-size:9pt}
+  footer{display:none}
+  a{color:inherit;text-decoration:none}
+}
+</style>
+<footer class="wrap">Monoeater Uploader · uploader firmware untuk M-VAVE FM-1 · tidak berafiliasi dengan M-VAVE.</footer>
+
+</body>
+</html>

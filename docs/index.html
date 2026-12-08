@@ -34,12 +34,17 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 .links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
 .links a{color:var(--dim);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
 .links a:hover{color:var(--ink);background:var(--raise)}
-.dl-s{margin-left:auto;flex:none;font-size:14px;font-weight:700;color:#140804;background:var(--or);padding:8px 14px;border-radius:6px;text-decoration:none}
+.lang{margin-left:auto;display:flex;gap:2px;flex:none;font-size:13px;font-weight:700}
+.lang a,.lang b{padding:5px 8px;border-radius:6px;text-decoration:none}
+.lang a{color:var(--dim)}.lang a:hover{color:var(--ink);background:var(--raise,var(--paper))}
+.lang b{color:#140804;background:var(--ink)}
+.dl-s{margin-left:8px;flex:none;font-size:14px;font-weight:700;color:#140804;background:var(--or);padding:8px 14px;border-radius:6px;text-decoration:none}
 @media(max-width:640px){.links{display:none}}
 </style>
 <nav><div class="wrap">
   <a class="brand" href="#top"><i></i>Monoeater Uploader</a>
   <div class="links"><a href="#top">Try it</a><a href="#how">How it works</a><a href="#set">During a set</a><a href="#start">Get started</a><a href="manual/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Source</a></div>
+  <div class="lang" aria-label="Language"><b aria-current="true">EN</b><a href="id/" hreflang="id" lang="id">ID</a></div>
   <a class="dl-s" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a>
 </div></nav>
 

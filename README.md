@@ -4,8 +4,8 @@ A lightweight firmware uploader for the M-VAVE FM-1, designed to make it easy to
 
 ![Monoeater Uploader, with Monoeater-glitch armed and waiting for its second press (demo-mode capture)](docs/img/uploader.png)
 
-- **Site:** [monoeater.github.io/FM_1-Monoeater-Firmware-Uploader](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/), with a copy of the app you can click.
-- **Manual:** [on the web](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual/), or as an [A4 PDF](docs/Monoeater-Uploader-Manual.pdf) to print.
+- **Manual:** [monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual/), every control, key and stage of a flash (source in `docs/manual/`). As a PDF, 2 portrait A4 pages: [English](docs/Monoeater-Uploader-Manual.pdf), [Bahasa Indonesia](docs/Monoeater-Uploader-Manual-id.pdf). [Manual dalam Bahasa Indonesia](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual/id/).
+- **Try it:** the [front page](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/) has a copy of the app you can click.
 - **Download:** [the zip](https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip).
 
 ## Set up
@@ -40,7 +40,7 @@ A lightweight firmware uploader for the M-VAVE FM-1, designed to make it easy to
 
 - `uploader.pyw` the app; `fm1_install.py` the installer it uses; `Monoeater-Uploader.bat` the launcher
 - `firmwares/` your firmware files (ignored by git); `uploader.json` your settings (ignored by git)
-- `docs/` the website and manual, served by GitHub Pages
+- `docs/` the website and manual (English, and Indonesian in `id/`), published to GitHub Pages by `.github/workflows/pages.yml`
 
 ## Credits
 

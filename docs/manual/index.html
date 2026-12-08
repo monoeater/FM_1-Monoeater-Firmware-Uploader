@@ -46,11 +46,15 @@ kbd{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-bot
 .sitenav .r a{font-size:14px;color:var(--dim);text-decoration:none;padding:6px 10px;border-radius:6px}
 .sitenav .r a:hover{color:var(--ink);background:var(--paper)}
 .sitenav .r a.dl{color:#140804;background:var(--or);font-weight:700}
+.lang{display:flex;gap:2px;flex:none;font-size:13px;font-weight:700}
+.lang a,.lang b{padding:5px 8px;border-radius:6px;text-decoration:none}
+.lang a{color:var(--dim)}.lang a:hover{color:var(--ink);background:var(--raise,var(--paper))}
+.lang b{color:#140804;background:var(--ink)}
 @media(max-width:480px){.sitenav .r a.pdf{display:none}}
 </style>
 <nav class="sitenav"><div class="wrap">
   <a class="brand" href="../"><i></i>Monoeater Uploader</a>
-  <div class="r"><a class="pdf" href="../Monoeater-Uploader-Manual.pdf">PDF</a><a class="dl" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a></div>
+  <div class="r"><div class="lang" aria-label="Language"><b aria-current="true">EN</b><a href="id/" hreflang="id" lang="id">ID</a></div><a class="pdf" href="../Monoeater-Uploader-Manual.pdf">PDF</a><a class="dl" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a></div>
 </div></nav>
 <header class="wrap">
   <div class="hero">
@@ -126,7 +130,7 @@ kbd{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-bot
     <div class="card gtk">
       <h2>Good to know</h2>
       <ul>
-        <li>The app uses the same installer as the command line in your firmware notes (<code>fm1_install.py --force</code>), so a flash here is the same as a flash there.</li>
+        <li>The app uses fm1-base's installer, <code>fm1_install.py</code>, so a flash here is the same as running <code>fm1_install.py --force</code> from the command line.</li>
         <li>The window grows to fit your list, up to the height of the screen; past that the list scrolls and the FLASH button stays in view.</li>
         <li>Settings live in <code>uploader.json</code>: folder, window size and place, pin, and the last firmware flashed. Delete it to start fresh.</li>
         <li>Installing custom firmware is at your own risk; keep M-VAVE's stock firmware file handy.</li>
@@ -177,7 +181,7 @@ td:first-child{width:44%;padding-right:10px}
       <ol>
         <li>Install Python 3.12 from python.org (it includes the window library), then the MIDI parts:
           <pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></li>
-        <li>Put your <code>.fwsc</code> builds in the <code>firmwares</code> folder beside the app.</li>
+        <li>Put your <code>.fwsc</code> files in the <code>firmwares</code> folder beside the app.</li>
         <li>Double-click <b>Monoeater-Uploader.bat</b>.</li>
         <li>Plug the FM-1 in with a USB data cable. The chip should turn green.</li>
       </ol>
@@ -263,7 +267,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 32px;colo
   a{color:inherit;text-decoration:none}
 }
 </style>
-<footer class="wrap">Monoeater Uploader · for custom M-VAVE FM-1 firmware built on fm1-base · unofficial, not affiliated with M-VAVE.</footer>
+<footer class="wrap">Monoeater Uploader · a firmware uploader for the M-VAVE FM-1 · not affiliated with M-VAVE.</footer>
 
 </body>
 </html>
