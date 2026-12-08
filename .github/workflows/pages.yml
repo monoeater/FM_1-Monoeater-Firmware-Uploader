@@ -5,11 +5,6 @@ name: Site
 on:
   push:
     branches: [main]
-  # while Settings > Pages is still on "Deploy from a branch", GitHub's own build overwrites the site after
-  # every push: deploy docs/ again once it's done (this trigger goes quiet once the source is GitHub Actions)
-  workflow_run:
-    workflows: ["pages build and deployment"]
-    types: [completed]
   workflow_dispatch:
 
 permissions:
@@ -26,6 +21,11 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v4
+      # While Settings > Pages is on "Deploy from a branch", GitHub's own build also deploys after every push
+      # (README as a Jekyll page) and the last deploy wins: wait for it to finish first. Remove this step once
+      # the source is set to GitHub Actions.
+      - name: Let GitHub's branch build finish first
+        run: sleep 90
       - uses: actions/upload-pages-artifact@v5
         with:
           path: docs
