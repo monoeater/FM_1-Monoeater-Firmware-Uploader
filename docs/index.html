@@ -43,7 +43,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 </style>
 <nav><div class="wrap">
   <a class="brand" href="#top"><i></i>Monoeater Uploader</a>
-  <div class="links"><a href="#top">Try it</a><a href="#how">How it works</a><a href="#set">During a set</a><a href="#start">Get started</a><a href="manual/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Source</a></div>
+  <div class="links"><a href="#top">Try it</a><a href="#how">How it works</a><a href="#start">Get started</a><a href="#set">During a set</a><a href="manual/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Source</a></div>
   <div class="lang" aria-label="Language"><b aria-current="true">EN</b><a href="id/" hreflang="id" lang="id">ID</a></div>
   <a class="dl-s" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a>
 </div></nav>
@@ -144,6 +144,30 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 </section>
 
 <style>
+.sec{padding-block:clamp(48px,6vw,88px)}
+.sec h2{font-size:clamp(28px,3.4vw,44px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;counter-reset:s}
+.step{background:var(--band);padding:24px;counter-increment:s}
+.step::before{content:counter(s);display:block;font:900 44px/1 Archivo,sans-serif;color:var(--or);margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{margin:0;color:var(--dim);font-size:15px}
+pre{margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:13px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
+.feats h3{font-size:17px;margin-bottom:6px}
+.feats p{margin:0;color:var(--dim);font-size:15px}
+.feats h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:10px;vertical-align:2px}
+@media(max-width:860px){.steps,.feats{grid-template-columns:1fr}}
+</style>
+<section class="wrap sec" id="start">
+  <h2>Get started</h2>
+  <div class="steps">
+    <div class="step"><h3>Download</h3><p>Grab the zip and unpack it anywhere. Install Python 3.12 from python.org, then the MIDI parts:</p><pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></div>
+    <div class="step"><h3>Add firmwares</h3><p>Put the <code>.fwsc</code> files you've downloaded into the <code>firmwares</code> folder, or choose any folder in the app. The list is alphabetical, so <code>1-…</code>, <code>2-…</code> sets the order.</p></div>
+    <div class="step"><h3>Run it</h3><p>Double-click <code>Monoeater-Uploader.bat</code> and plug in the FM-1. The chip at the top turns green when it's found. If a DAW is open, turn off the FM-1 in its MIDI settings first.</p></div>
+  </div>
+
+</section>
+<style>
 .band{background:var(--band);border-block:1px solid var(--line);padding:clamp(48px,6vw,80px) 0}
 .band h2{font-size:clamp(28px,3.4vw,44px);max-width:20ch}
 .band .sub{color:var(--dim);max-width:62ch;margin:14px 0 30px}
@@ -173,31 +197,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
     </div>
   </div>
 </section>
-
-<style>
-.sec{padding-block:clamp(48px,6vw,88px)}
-.sec h2{font-size:clamp(28px,3.4vw,44px)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;counter-reset:s}
-.step{background:var(--band);padding:24px;counter-increment:s}
-.step::before{content:counter(s);display:block;font:900 44px/1 Archivo,sans-serif;color:var(--or);margin-bottom:14px}
-.step h3{font-size:20px;margin-bottom:8px}
-.step p{margin:0;color:var(--dim);font-size:15px}
-pre{margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:13px}
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
-.feats h3{font-size:17px;margin-bottom:6px}
-.feats p{margin:0;color:var(--dim);font-size:15px}
-.feats h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:10px;vertical-align:2px}
-@media(max-width:860px){.steps,.feats{grid-template-columns:1fr}}
-</style>
-<section class="wrap sec" id="start">
-  <h2>Get started</h2>
-  <div class="steps">
-    <div class="step"><h3>Download</h3><p>Grab the zip and unpack it anywhere. Install Python 3.12 from python.org, then the MIDI parts:</p><pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></div>
-    <div class="step"><h3>Add firmwares</h3><p>Put the <code>.fwsc</code> files you've downloaded into the <code>firmwares</code> folder, or choose any folder in the app. The list is alphabetical, so <code>1-…</code>, <code>2-…</code> sets the order.</p></div>
-    <div class="step"><h3>Run it</h3><p>Double-click <code>Monoeater-Uploader.bat</code> and plug in the FM-1. The chip at the top turns green when it's found. If a DAW is open, turn off the FM-1 in its MIDI settings first.</p></div>
-  </div>
-
-  <h2 style="margin-top:72px">Details</h2>
+<section class="wrap sec" id="details">
+  <h2>Details</h2>
   <div class="feats">
     <div><h3>Keyboard</h3><p>1–9 or the arrow keys to pick, Enter twice to flash.</p></div>
     <div><h3>Light on the computer</h3><p>Does nothing while idle and runs at low CPU priority.</p></div>

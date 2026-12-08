@@ -43,7 +43,7 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 </style>
 <nav><div class="wrap">
   <a class="brand" href="#top"><i></i>Monoeater Uploader</a>
-  <div class="links"><a href="#top">Coba</a><a href="#how">Cara kerja</a><a href="#set">Saat tampil</a><a href="#start">Mulai</a><a href="../manual/id/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Kode sumber</a></div>
+  <div class="links"><a href="#top">Coba</a><a href="#how">Cara kerja</a><a href="#start">Mulai</a><a href="#set">Saat tampil</a><a href="../manual/id/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Kode sumber</a></div>
   <div class="lang" aria-label="Bahasa"><a href="../" hreflang="en" lang="en">EN</a><b aria-current="true">ID</b></div>
   <a class="dl-s" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Unduh</a>
 </div></nav>
@@ -144,6 +144,30 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
 </section>
 
 <style>
+.sec{padding-block:clamp(48px,6vw,88px)}
+.sec h2{font-size:clamp(28px,3.4vw,44px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;counter-reset:s}
+.step{background:var(--band);padding:24px;counter-increment:s}
+.step::before{content:counter(s);display:block;font:900 44px/1 Archivo,sans-serif;color:var(--or);margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{margin:0;color:var(--dim);font-size:15px}
+pre{margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:13px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
+.feats h3{font-size:17px;margin-bottom:6px}
+.feats p{margin:0;color:var(--dim);font-size:15px}
+.feats h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:10px;vertical-align:2px}
+@media(max-width:860px){.steps,.feats{grid-template-columns:1fr}}
+</style>
+<section class="wrap sec" id="start">
+  <h2>Mulai</h2>
+  <div class="steps">
+    <div class="step"><h3>Unduh</h3><p>Unduh file zip dan ekstrak di mana saja. Pasang Python 3.12 dari python.org, lalu komponen MIDI-nya:</p><pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></div>
+    <div class="step"><h3>Tambahkan firmware</h3><p>Taruh file <code>.fwsc</code> yang sudah Anda unduh di folder <code>firmwares</code>, atau pilih folder mana pun dari aplikasi. Daftar diurutkan menurut abjad, jadi awalan <code>1-…</code>, <code>2-…</code> menentukan urutannya.</p></div>
+    <div class="step"><h3>Jalankan</h3><p>Klik dua kali <code>Monoeater-Uploader.bat</code> lalu colokkan FM-1. Label di bagian atas berubah hijau saat FM-1 ditemukan. Jika DAW sedang terbuka, matikan dulu FM-1 di pengaturan MIDI DAW tersebut.</p></div>
+  </div>
+
+</section>
+<style>
 .band{background:var(--band);border-block:1px solid var(--line);padding:clamp(48px,6vw,80px) 0}
 .band h2{font-size:clamp(28px,3.4vw,44px);max-width:20ch}
 .band .sub{color:var(--dim);max-width:62ch;margin:14px 0 30px}
@@ -173,31 +197,8 @@ nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
     </div>
   </div>
 </section>
-
-<style>
-.sec{padding-block:clamp(48px,6vw,88px)}
-.sec h2{font-size:clamp(28px,3.4vw,44px)}
-.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;counter-reset:s}
-.step{background:var(--band);padding:24px;counter-increment:s}
-.step::before{content:counter(s);display:block;font:900 44px/1 Archivo,sans-serif;color:var(--or);margin-bottom:14px}
-.step h3{font-size:20px;margin-bottom:8px}
-.step p{margin:0;color:var(--dim);font-size:15px}
-pre{margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:13px}
-.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
-.feats h3{font-size:17px;margin-bottom:6px}
-.feats p{margin:0;color:var(--dim);font-size:15px}
-.feats h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:10px;vertical-align:2px}
-@media(max-width:860px){.steps,.feats{grid-template-columns:1fr}}
-</style>
-<section class="wrap sec" id="start">
-  <h2>Mulai</h2>
-  <div class="steps">
-    <div class="step"><h3>Unduh</h3><p>Unduh file zip dan ekstrak di mana saja. Pasang Python 3.12 dari python.org, lalu komponen MIDI-nya:</p><pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></div>
-    <div class="step"><h3>Tambahkan firmware</h3><p>Taruh file <code>.fwsc</code> yang sudah Anda unduh di folder <code>firmwares</code>, atau pilih folder mana pun dari aplikasi. Daftar diurutkan menurut abjad, jadi awalan <code>1-…</code>, <code>2-…</code> menentukan urutannya.</p></div>
-    <div class="step"><h3>Jalankan</h3><p>Klik dua kali <code>Monoeater-Uploader.bat</code> lalu colokkan FM-1. Label di bagian atas berubah hijau saat FM-1 ditemukan. Jika DAW sedang terbuka, matikan dulu FM-1 di pengaturan MIDI DAW tersebut.</p></div>
-  </div>
-
-  <h2 style="margin-top:72px">Detail</h2>
+<section class="wrap sec" id="details">
+  <h2>Detail</h2>
   <div class="feats">
     <div><h3>Keyboard</h3><p>1–9 atau tombol panah untuk memilih, Enter dua kali untuk flash.</p></div>
     <div><h3>Ringan di komputer</h3><p>Tidak melakukan apa pun saat menganggur dan berjalan dengan prioritas CPU rendah.</p></div>
