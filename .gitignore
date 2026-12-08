@@ -1,0 +1,4 @@
+uploader.json
+__pycache__/
+*.pyc
+firmwares/*.fwsc
