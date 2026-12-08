@@ -13,8 +13,8 @@
    PICTURE: the app window itself, drawn large, with numbered callouts.
    COLOUR and TYPE: the app's charcoal and signal orange; Archivo + JetBrains Mono for keys and IDs.
    LAYOUT: landscape spread on screen (window left, legend right, then a 3-column sheet); one portrait column in print. */
-:root{color-scheme:light dark;--bg:light-dark(#f6f4f1,#0e0f11);--paper:light-dark(#ffffff,#16171a);--ink:light-dark(#141518,#ebe8e3);--dim:light-dark(#5d5a55,#9a968f);--rule:light-dark(#e2ded8,#2a2c31);--or:#ff5a2e;--or-ink:light-dark(#c63b14,#ff7a55);--ok:#3fae55}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+:root{color-scheme:dark;--bg:#0e0f11;--paper:#17181b;--ink:#ece9e4;--dim:#9a968f;--rule:#2a2c31;--or:#ff5a2e;--or-ink:#ff7a55;--ok:#3fae55}
+html{scroll-padding-top:64px}
 *{box-sizing:border-box;min-width:0}
 body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
 h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0}
@@ -37,11 +37,26 @@ kbd{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-bot
 .toc a:hover{border-color:var(--or)}
 @media(max-width:600px){.hero{grid-template-columns:1fr}.meta{text-align:left}}
 </style>
+<style>
+.sitenav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--rule)}
+.sitenav .wrap{display:flex;align-items:center;gap:16px;height:56px}
+.sitenav .brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800}
+.sitenav .brand i{width:12px;height:12px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px #5a2a1d}
+.sitenav .r{margin-left:auto;display:flex;gap:6px;flex:none}
+.sitenav .r a{font-size:14px;color:var(--dim);text-decoration:none;padding:6px 10px;border-radius:6px}
+.sitenav .r a:hover{color:var(--ink);background:var(--paper)}
+.sitenav .r a.dl{color:#140804;background:var(--or);font-weight:700}
+@media(max-width:480px){.sitenav .r a.pdf{display:none}}
+</style>
+<nav class="sitenav"><div class="wrap">
+  <a class="brand" href="../"><i></i>Monoeater Uploader</a>
+  <div class="r"><a class="pdf" href="../Monoeater-Uploader-Manual.pdf">PDF</a><a class="dl" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a></div>
+</div></nav>
 <header class="wrap">
   <div class="hero">
     <div>
       <h1><span>Monoeater Uploader</span>Swap FM-1 firmware painlessly</h1>
-      <p>Pick a firmware from a list, press twice, and the FM-1 comes back running it, usually in under a minute. Your other sounds keep playing.</p>
+      <p>Pick a firmware from a list, press twice, and the FM-1 comes back running it. Your other sounds keep playing.</p>
     </div>
     <div class="meta">Windows · Python 3.12<br>Manual, December 2026</div>
   </div>
@@ -112,6 +127,7 @@ kbd{display:inline-block;padding:1px 7px;border:1px solid var(--rule);border-bot
       <h2>Good to know</h2>
       <ul>
         <li>The app uses the same installer as the command line in your firmware notes (<code>fm1_install.py --force</code>), so a flash here is the same as a flash there.</li>
+        <li>The window grows to fit your list, up to the height of the screen; past that the list scrolls and the FLASH button stays in view.</li>
         <li>Settings live in <code>uploader.json</code>: folder, window size and place, pin, and the last firmware flashed. Delete it to start fresh.</li>
         <li>Installing custom firmware is at your own risk; keep M-VAVE's stock firmware file handy.</li>
       </ul>
@@ -162,10 +178,10 @@ td:first-child{width:44%;padding-right:10px}
         <li>Install Python 3.12 from python.org (it includes the window library), then the MIDI parts:
           <pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></li>
         <li>Put your <code>.fwsc</code> builds in the <code>firmwares</code> folder beside the app.</li>
-        <li>Double-click <b>Uploader.bat</b>. <b>Uploader (demo).bat</b> fakes an FM-1, so you can rehearse without the synth.</li>
+        <li>Double-click <b>Monoeater-Uploader.bat</b>.</li>
         <li>Plug the FM-1 in with a USB data cable. The chip should turn green.</li>
       </ol>
-      <p class="note">The app folder holds <code>uploader.pyw</code>, <code>fm1_install.py</code> (fm1-base's installer), the two launchers, <code>firmwares\</code> and <code>uploader.json</code> (your settings).</p>
+      <p class="note">The app folder holds <code>uploader.pyw</code>, <code>fm1_install.py</code> (fm1-base's installer), the launcher, <code>firmwares\</code> and <code>uploader.json</code> (your settings).</p>
     </div>
 
     <div class="card" id="flash">
@@ -228,7 +244,7 @@ footer{border-top:1px solid var(--rule);margin-top:24px;padding:16px 0 32px;colo
   :root{color-scheme:light;--bg:#fff;--paper:#f7f6f4;--ink:#111;--dim:#555;--rule:#d9d5cf;--or-ink:#c63b14}
   body{font-size:11pt;background:#fff}
   .wrap{max-width:none;padding:0}
-  .toc{display:none}
+  .toc,.sitenav{display:none}
   .hero{padding:0 0 12px}
   .hero h1{font-size:26pt}
   .spread{grid-template-columns:86mm minmax(0,1fr);gap:9mm;padding:14px 0 16px}

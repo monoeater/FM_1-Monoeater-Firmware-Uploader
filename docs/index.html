@@ -1,0 +1,263 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Monoeater Uploader</title>
+<meta name="description" content="A small Windows app for swapping firmware on the M-VAVE FM-1: pick one from a list, press twice, keep playing.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;600;800;900&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: stage gear, terse and sure.  IDEA: a set list, where the FM-1 changes character between songs.
+   PICTURE: the app itself, live and clickable, flashing a firmware; then the set as a timeline with the swap gap.
+   COLOUR and TYPE: the app's charcoal and signal orange, ok-green for "running"; Archivo heavy + JetBrains Mono.
+   LAYOUT: hero headline over a two-part stage (live app | what's happening), then timeline band, steps, features. */
+:root{--bg:#0e0f11;--band:#141518;--panel:#17181b;--raise:#1e2024;--line:#2a2c31;--ink:#ece9e4;--dim:#9a968f;--faint:#5e5c57;--or:#ff5a2e;--or-d:#5a2a1d;--ok:#7ddc8a;--warn:#ffc24a;color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-behavior:smooth;scroll-padding-top:64px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.6 Archivo,"Segoe UI",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{margin:0;line-height:1.04;text-wrap:balance;font-weight:800}
+a{color:var(--or)}
+code,.m{font-family:"JetBrains Mono",Consolas,monospace;font-size:.88em}
+.wrap{max-width:1180px;margin:0 auto;padding:0 max(4vw,16px)}
+:focus-visible{outline:2px solid var(--or);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+
+<style>
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 90%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:20px;height:56px}
+.brand{display:flex;align-items:center;gap:10px;color:var(--ink);text-decoration:none;font-weight:800;letter-spacing:.01em}
+.brand i{width:12px;height:12px;border-radius:50%;background:var(--or);box-shadow:0 0 0 4px var(--or-d)}
+.links{display:flex;gap:4px;overflow-x:auto;scrollbar-width:none}
+.links a{color:var(--dim);text-decoration:none;font-size:14px;padding:6px 10px;border-radius:6px;white-space:nowrap}
+.links a:hover{color:var(--ink);background:var(--raise)}
+.dl-s{margin-left:auto;flex:none;font-size:14px;font-weight:700;color:#140804;background:var(--or);padding:8px 14px;border-radius:6px;text-decoration:none}
+@media(max-width:640px){.links{display:none}}
+</style>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><i></i>Monoeater Uploader</a>
+  <div class="links"><a href="#top">Try it</a><a href="#how">How it works</a><a href="#set">On stage</a><a href="#start">Get started</a><a href="manual/">Manual</a><a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Source</a></div>
+  <a class="dl-s" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download</a>
+</div></nav>
+
+<style>
+.hero{padding-block:clamp(36px,6vw,80px) 40px;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(28px,4vw,64px);align-items:center}
+.hero h1{font-size:clamp(40px,5.6vw,76px);font-weight:900;letter-spacing:-.02em;max-width:12ch}
+.hero h1 em{font-style:normal;color:var(--or)}
+.lede{font-size:clamp(17px,1.6vw,20px);color:var(--dim);max-width:56ch;margin:20px 0 0}
+.cta{display:flex;flex-wrap:wrap;gap:12px;margin-top:28px}
+.btn{display:inline-flex;align-items:center;gap:8px;min-height:46px;padding:0 20px;border-radius:8px;font-weight:700;text-decoration:none}
+.btn.p{background:var(--or);color:#140804}
+.btn.s{border:1px solid var(--line);color:var(--ink)}
+.btn.s:hover{background:var(--raise)}
+.req{margin-top:14px;font-size:14px;color:var(--faint)}
+</style>
+<header class="wrap hero" id="top" aria-label="Monoeater Uploader">
+  <div>
+  <h1>Change what the FM-1 <em>is</em>, between songs.</h1>
+  <p class="lede">A small Windows app for your custom FM-1 firmwares. Pick one from a list, press twice, and the synth comes back as a different instrument. Your laptop keeps playing the whole time.</p>
+  <div class="cta">
+    <a class="btn p" href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip">Download for Windows</a>
+    <a class="btn s" href="manual/">Read the manual</a>
+  </div>
+  <p class="req">Windows · Python 3.12 · free and open source</p>
+  </div>
+  <div>
+    <div class="app" id="app">
+      <div class="a-top">
+        <div><div class="a-k">MONOEATER</div><div class="a-t">Uploader</div></div>
+        <div><span class="chip" id="dev" style="color:var(--ok)">● FM-1_6700</span><span class="chip">PIN</span></div>
+      </div>
+      <div class="a-f"><span>C:\Monoeater-Uploader\firmwares</span><span class="chip">FOLDER</span></div>
+      <div class="list" id="list"></div>
+      <button class="big" id="big"></button>
+      <div class="bar"><i id="fill"></i></div>
+      <div class="st" id="st">ready</div>
+    </div>
+    <p class="hint">This is a working copy of the app. Press UPLOAD, then CONFIRM. Nothing is sent anywhere, and the swap is sped up.</p>
+  </div>
+</header>
+
+<style>
+.stage{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:clamp(24px,4vw,56px);align-items:start;padding-block:24px 80px;padding-top:48px}
+.app{background:#101113;border:1px solid var(--line);border-radius:14px;padding:18px;font-family:"Segoe UI",Archivo,sans-serif;box-shadow:0 30px 60px -30px #000c,0 0 0 1px #ffffff08 inset;user-select:none}
+.a-top{display:flex;justify-content:space-between;align-items:flex-start;gap:8px}
+.a-k{font-size:11px;font-weight:700;color:var(--or)}
+.a-t{font-size:24px;font-weight:700;line-height:1.1}
+.chip{display:inline-block;background:var(--panel);color:var(--dim);font-size:11px;font-weight:700;padding:5px 10px;margin-left:5px;white-space:nowrap;transition:color .2s}
+.a-f{display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 9px;font:11px "JetBrains Mono",monospace;color:#8a8780}
+.list{background:var(--panel);border:1px solid var(--line)}
+.row{display:flex;align-items:center;gap:8px;padding:8px 10px 8px 0;border-left:3px solid transparent;cursor:pointer}
+.row+.row{border-top:1px solid #101113}
+.row:hover{background:var(--raise)}
+.row.sel{background:#24262b;border-left-color:var(--or)}
+.row .n{width:28px;flex:none;text-align:right;font:12px "JetBrains Mono",monospace;color:var(--faint)}
+.row.sel .n{color:var(--or)}
+.row .nm{flex:1}
+.row b{display:block;font-size:15px;font-weight:700}
+.row small{display:block;font:10px "JetBrains Mono",monospace;color:#8a8780;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.tag{font-size:10px;font-weight:700;color:var(--ok);white-space:nowrap}
+.up{flex:none;width:84px;min-height:32px;border:0;font:700 11px Archivo,sans-serif;background:var(--or-d);color:var(--ink);cursor:pointer;transition:background .15s}
+.up:hover{background:#7a3420}
+.up.cf{background:var(--or);color:#140804}
+.up:disabled{background:var(--panel);color:var(--faint);cursor:default}
+.big{display:block;width:100%;margin-top:12px;border:0;padding:13px;font:700 15px Archivo,sans-serif;background:var(--or-d);color:var(--ink);cursor:pointer}
+.big.cf{background:var(--or);color:#140804}
+.big:disabled{background:#24262b;color:var(--or);cursor:default}
+.bar{height:4px;background:var(--line);margin:12px 0 7px}.bar i{display:block;height:100%;width:0;background:var(--or);transition:width .15s linear}
+.st{font:12px "JetBrains Mono",monospace;color:#8a8780;min-height:1.5em}
+.st.ok{color:var(--ok)}
+.side h2{font-size:clamp(26px,3vw,38px)}
+.side p{color:var(--dim);margin:14px 0 0;max-width:46ch}
+.stages{list-style:none;margin:0;padding:0;display:grid;gap:2px}
+.stages li{display:flex;gap:12px;align-items:center;padding:9px 12px;background:var(--band);color:var(--faint);transition:color .2s,background .2s}
+.stages li b{font-weight:600}
+.stages li span{margin-left:auto;font:12px "JetBrains Mono",monospace}
+.stages li.on{color:var(--ink);background:var(--raise);box-shadow:inset 3px 0 var(--or)}
+.stages li.done{color:var(--dim)}
+.hint{font-size:13px;color:var(--faint);margin-top:12px}
+@media(max-width:860px){.stage,.hero{grid-template-columns:1fr}}
+</style>
+<section class="wrap stage" id="how" aria-label="How a swap runs">
+  <div class="side">
+    <h2>Two presses, then it runs itself</h2>
+    <p>The first press arms the firmware for 2.5 seconds, so a stray click on stage can't start a swap. The second press sends it. The app finds the FM-1, hands it the firmware and checks that it came back running the right one.</p>
+    <p>Try it above: each stage lights up here as the demo runs.</p>
+  </div>
+  <div>
+    <ol class="stages" id="stages">
+      <li data-k="connect"><b>Connecting</b><span>USB-MIDI</span></li>
+      <li data-k="check"><b>Checking the package</b><span>FM-1 agrees</span></li>
+      <li data-k="loader"><b>Update mode</b><span>synth goes quiet</span></li>
+      <li data-k="write"><b>Writing</b><span id="pct">0%</span></li>
+      <li data-k="reboot"><b>Restarting</b><span>new firmware</span></li>
+      <li data-k="done"><b>Done</b><span id="secs">ID checked</span></li>
+    </ol>
+  </div>
+</section>
+
+<style>
+.band{background:var(--band);border-block:1px solid var(--line);padding:clamp(48px,6vw,80px) 0}
+.band h2{font-size:clamp(28px,3.4vw,44px);max-width:20ch}
+.band .sub{color:var(--dim);max-width:62ch;margin:14px 0 30px}
+.tl{display:grid;grid-template-columns:110px minmax(0,1fr);gap:10px 14px;align-items:center}
+.tl .lab{font-size:13px;color:var(--dim);text-align:right}
+.lane{position:relative;height:46px;display:flex;gap:3px}
+.lane div{display:flex;align-items:center;padding:0 12px;font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;border-radius:4px}
+.daw div{flex:1;background:repeating-linear-gradient(90deg,#2a2c31 0 2px,transparent 2px 9px),#1b1d21;color:var(--dim)}
+.fm div.fw{background:var(--or-d);color:var(--ink)}
+.fm div.fw:nth-child(5){background:#6b3a22}.fm div.fw:nth-child(3){background:#4a2a24}
+.fm div.gap{background:repeating-linear-gradient(135deg,transparent 0 6px,#ff5a2e33 6px 8px);color:var(--or);font-weight:600;border:1px dashed #ff5a2e66}
+.ap div{background:transparent;color:var(--faint);font-weight:400;padding:0}
+.ap div.pr{color:var(--or);font-weight:700}
+@media(max-width:640px){.tl{grid-template-columns:1fr}.tl .lab{text-align:left;margin-bottom:-6px}.lane div{font-size:11px;padding:0 6px}}
+</style>
+<section class="band" id="set">
+  <div class="wrap">
+    <h2>Plan the gap, and the swap disappears into the set</h2>
+    <p class="sub">The FM-1 is silent while it rewrites itself; that's the synth, not the app. Let a drone, a loop or a sample from the laptop carry that moment, and the audience hears one long piece.</p>
+    <div class="tl" role="img" aria-label="Timeline of a set: the laptop plays throughout; the FM-1 plays Monodrone, goes quiet for a swap, plays Monoeater-Harsh, goes quiet again, then plays chronos">
+      <div class="lab">Laptop</div>
+      <div class="lane daw"><div>drones, loops, samples, all the way through</div></div>
+      <div class="lab">FM-1</div>
+      <div class="lane fm"><div class="fw" style="flex:5">Monodrone</div><div class="gap" style="flex:1.4">swap</div><div class="fw" style="flex:5">Monoeater-Harsh</div><div class="gap" style="flex:1.4">swap</div><div class="fw" style="flex:4">chronos</div></div>
+      <div class="lab">Uploader</div>
+      <div class="lane ap"><div style="flex:5"></div><div class="pr" style="flex:1.4">⏎ ⏎</div><div style="flex:5"></div><div class="pr" style="flex:1.4">⏎ ⏎</div><div style="flex:4"></div></div>
+    </div>
+  </div>
+</section>
+
+<style>
+.sec{padding-block:clamp(48px,6vw,88px)}
+.sec h2{font-size:clamp(28px,3.4vw,44px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:2px;margin-top:30px;counter-reset:s}
+.step{background:var(--band);padding:24px;counter-increment:s}
+.step::before{content:counter(s);display:block;font:900 44px/1 Archivo,sans-serif;color:var(--or);margin-bottom:14px}
+.step h3{font-size:20px;margin-bottom:8px}
+.step p{margin:0;color:var(--dim);font-size:15px}
+pre{margin:12px 0 0;padding:10px 12px;background:var(--bg);border:1px solid var(--line);border-radius:6px;overflow-x:auto;font-size:13px}
+.feats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:28px 40px;margin-top:30px}
+.feats h3{font-size:17px;margin-bottom:6px}
+.feats p{margin:0;color:var(--dim);font-size:15px}
+.feats h3::before{content:"";display:inline-block;width:8px;height:8px;background:var(--or);margin-right:10px;vertical-align:2px}
+@media(max-width:860px){.steps,.feats{grid-template-columns:1fr}}
+</style>
+<section class="wrap sec" id="start">
+  <h2>Get started</h2>
+  <div class="steps">
+    <div class="step"><h3>Download</h3><p>Grab the zip and unpack it anywhere. Install Python 3.12 from python.org, then the MIDI parts:</p><pre><code>py -3.12 -m pip install mido python-rtmidi</code></pre></div>
+    <div class="step"><h3>Add firmwares</h3><p>Drop your <code>.fwsc</code> builds into the <code>firmwares</code> folder, or point the app at any folder. Name them <code>1-…</code>, <code>2-…</code> to match your set order.</p></div>
+    <div class="step"><h3>Play</h3><p>Double-click <code>Monoeater-Uploader.bat</code>, plug in the FM-1 and check the chip turns green. Free its MIDI port in your DAW first.</p></div>
+  </div>
+
+  <h2 style="margin-top:72px">Made for a stage, not a desk</h2>
+  <div class="feats">
+    <div><h3>Keyboard first</h3><p>1–9 to pick, Enter twice to flash. No mouse needed in the dark.</p></div>
+    <div><h3>Out of the way</h3><p>Does nothing while idle and runs at low CPU priority, so your audio keeps the machine.</p></div>
+    <div><h3>Pin on top</h3><p>Ctrl+T keeps the window above your DAW.</p></div>
+    <div><h3>Knows what's loaded</h3><p>Reads the FM-1's firmware ID, and marks the build it flashed last.</p></div>
+    <div><h3>Safe to retry</h3><p>If a swap gets cut off, flash again: the FM-1 waits in update mode until it's done.</p></div>
+    <div><h3>Same as the command line</h3><p>Uses fm1-base's own installer, so a flash here equals a flash from your notes.</p></div>
+  </div>
+</section>
+
+<style>
+footer{border-top:1px solid var(--line);padding:28px 0 40px;color:var(--faint);font-size:14px}
+footer .wrap{display:flex;flex-wrap:wrap;gap:8px 24px;justify-content:space-between}
+footer a{color:var(--dim)}
+</style>
+<footer><div class="wrap">
+  <span><a href="manual/">Manual</a> · <a href="Monoeater-Uploader-Manual.pdf">PDF</a> · <a href="https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader">Source</a> · <a href="https://github.com/monoeater/FM-1_Monodrone">MONODRONE</a></span>
+  <span>Installer from fm1-base (MPL-2.0). Not affiliated with M-VAVE; custom firmware at your own risk.</span>
+</div></footer>
+
+<script>
+{
+const fws=[["chronos","05 Nov"],["Monodrone","05 Nov"],["Monoeater-Harsh","29 Oct"],["Monoeater-Noise","02 Dec"],["Monoeater-glitch","26 Oct"]];
+let sel=2,armed=-1,busy=false,last=1,armT=0;
+const $=id=>document.getElementById(id), list=$("list"), big=$("big"), st=$("st"), fill=$("fill"), dev=$("dev");
+function render(){
+  list.innerHTML=fws.map(([n,d],i)=>`<div class="row${i===sel?" sel":""}" data-i="${i}"><span class="n">${i+1}</span><div class="nm"><b>${n}</b><small>FM-1_6700 · 597 KB · ${d}</small></div>${i===last?'<span class="tag">ON FM-1</span>':""}<button class="up${armed===i?" cf":""}" data-u="${i}" ${busy?"disabled":""}>${busy&&i===sel?"…":armed===i?"CONFIRM":"UPLOAD"}</button></div>`).join("");
+  const n=fws[sel][0];
+  big.disabled=busy; big.className="big"+(armed===sel&&!busy?" cf":"");
+  big.textContent=busy?`FLASHING  ${n}`:armed===sel?`PRESS AGAIN → ${n}`:`FLASH  ${n}`;
+}
+function disarm(){clearTimeout(armT);armed=-1;render()}
+function press(i){
+  if(busy)return;
+  if(armed===i){disarm();flash();return}
+  sel=i;armed=i;clearTimeout(armT);armT=setTimeout(disarm,2500);render();
+}
+function stage(k,txt,f){
+  const order=["connect","check","loader","write","reboot","done"],idx=order.indexOf(k);
+  document.querySelectorAll("#stages li").forEach((li,j)=>{li.className=j<idx?"done":j===idx?"on":""});
+  st.className="st"+(k==="done"?" ok":"");st.textContent=txt;fill.style.width=(f*100)+"%";
+}
+function flash(){
+  busy=true;render();const t0=performance.now(),n=fws[sel][0];
+  const el=()=>((performance.now()-t0)/1000).toFixed(0).padStart(3)+"s";
+  const seq=[[0,()=>stage("connect",el()+"  connecting to the FM-1…",.02)],
+    [500,()=>stage("check",el()+"  checking package",.08)],
+    [1300,()=>{stage("loader",el()+"  switching to update mode…",.12);dev.textContent="● update mode";dev.style.color="var(--warn)"}]];
+  for(let p=0;p<=100;p+=4)seq.push([2300+p*30,()=>{stage("write",el()+`  writing ${String(p).padStart(3)}%  — don't unplug`,.15+p/100*.75);$("pct").textContent=p+"%"}]);
+  seq.push([5600,()=>stage("reboot",el()+"  restarting…",.93)]);
+  seq.push([6700,()=>{busy=false;last=sel;stage("done",`done — FM-1 runs ${n}`,1);dev.textContent="● FM-1_6700";dev.style.color="var(--ok)";$("secs").textContent="ID checked";render()}]);
+  seq.forEach(([ms,fn])=>setTimeout(fn,ms));
+}
+list.addEventListener("click",e=>{const u=e.target.closest("[data-u]");if(u){press(+u.dataset.u);return}const r=e.target.closest(".row");if(r&&!busy){sel=+r.dataset.i;disarm()}});
+big.addEventListener("click",()=>press(sel));
+document.addEventListener("keydown",e=>{
+  const r=$("app").getBoundingClientRect();if(r.bottom<0||r.top>innerHeight||busy)return;
+  if(e.key>="1"&&e.key<="5"){sel=+e.key-1;disarm()}
+  else if(e.key==="ArrowDown"||e.key==="ArrowUp"){e.preventDefault();sel=Math.max(0,Math.min(4,sel+(e.key==="ArrowDown"?1:-1)));disarm()}
+  else if(e.key==="Enter"&&document.activeElement.tagName!=="BUTTON"){e.preventDefault();press(sel)}
+  else if(e.key==="Escape")disarm();
+});
+render();
+}
+</script>
+</body>
+</html>

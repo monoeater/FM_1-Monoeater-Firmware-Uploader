@@ -208,6 +208,7 @@ class App:
         root.title("Monoeater Uploader" + ("  [demo]" if DEMO else ""))
         root.configure(bg=C["bg"])
         root.geometry(self.cfg.get("geom", "440x600"))
+        root.update_idletasks()
         root.minsize(360, 380)
         root.attributes("-topmost", bool(self.cfg.get("top")))
         self.build()
@@ -251,18 +252,8 @@ class App:
         self.folder_lbl.pack(side="left", fill="x", expand=True)
         self.chip(fr, "FOLDER", self.pick_folder).pack(side="right")
 
-        wrap = tk.Frame(r, bg=C["line"])
-        wrap.pack(fill="both", expand=True, padx=18)
-        self.canvas = tk.Canvas(wrap, bg=C["panel"], highlightthickness=0, bd=0)
-        self.canvas.pack(fill="both", expand=True, padx=1, pady=1)
-        self.list = tk.Frame(self.canvas, bg=C["panel"])
-        self.win = self.canvas.create_window(0, 0, window=self.list, anchor="nw")
-        self.list.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
-        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self.win, width=e.width))
-        self.empty = tk.Label(self.canvas, text="", font=(UI, 10), bg=C["panel"], fg=C["dim"], justify="center")
-
         bot = tk.Frame(r, bg=C["bg"])
-        bot.pack(fill="x", padx=18, pady=(12, 16))
+        bot.pack(side="bottom", fill="x", padx=18, pady=(12, 16))   # packed before the list: always visible
         self.btn = tk.Label(bot, text="", font=(UI, 13, "bold"), bg=C["accent_dim"], fg=C["text"],
                             pady=12, cursor="hand2")
         self.btn.pack(fill="x")
@@ -275,6 +266,16 @@ class App:
         self.hint = tk.Label(bot, text="↑↓ / 1-9 select    ⏎⏎ or UPLOAD ×2 flash    F5 refresh    Ctrl+T pin",
                              font=(UI, 8), bg=C["bg"], fg=C["faint"], anchor="w")
         self.hint.pack(fill="x", pady=(2, 0))
+        wrap = tk.Frame(r, bg=C["line"])
+        wrap.pack(fill="both", expand=True, padx=18)
+        self.canvas = tk.Canvas(wrap, bg=C["panel"], highlightthickness=0, bd=0, height=1)
+        self.canvas.pack(fill="both", expand=True, padx=1, pady=1)
+        self.list = tk.Frame(self.canvas, bg=C["panel"])
+        self.win = self.canvas.create_window(0, 0, window=self.list, anchor="nw")
+        self.list.bind("<Configure>", lambda e: self.canvas.configure(scrollregion=self.canvas.bbox("all")))
+        self.canvas.bind("<Configure>", lambda e: self.canvas.itemconfigure(self.win, width=e.width))
+        self.empty = tk.Label(self.canvas, text="", font=(UI, 10), bg=C["panel"], fg=C["dim"], justify="center")
+
         self.paint_btn()
         self.set_status("ready" + ("  (demo: no synth needed)" if DEMO else ""))
 
@@ -296,6 +297,7 @@ class App:
             return
         self.folder_mtime = m
         cur = self.fws[self.sel]["path"] if self.fws and self.sel < len(self.fws) else self.cfg.get("last")
+        count = len(self.fws)
         self.fws = scan(self.folder)
         for row in self.rows:
             row.destroy()
@@ -310,7 +312,34 @@ class App:
         else:
             self.empty.configure(text="No .fwsc files here.\nDrop firmwares into this folder\nor choose another one.")
             self.empty.place(relx=0.5, rely=0.45, anchor="center")
+        if force or len(self.fws) != count:
+            self.fit_window()
         self.select(self.sel)
+
+    def work_area(self):
+        """(top, bottom) of the screen space not covered by the taskbar"""
+        r = self.root
+        if os.name == "nt":
+            import ctypes
+            from ctypes import wintypes
+            rect = wintypes.RECT()
+            if ctypes.windll.user32.SystemParametersInfoW(0x30, 0, ctypes.byref(rect), 0):   # SPI_GETWORKAREA
+                return rect.top, rect.bottom
+        return 0, r.winfo_screenheight()
+
+    def fit_window(self):
+        """make the window tall enough for the whole list, at most the screen's height; keep the width"""
+        r = self.root
+        r.update_idletasks()
+        list_h = self.list.winfo_reqheight() if self.fws else 160
+        want = r.winfo_reqheight() - self.canvas.winfo_reqheight() + list_h + 4
+        top, bottom = self.work_area()
+        chrome = 40                                   # title bar and borders
+        h = max(380, min(want, bottom - top - chrome))
+        x, y = r.winfo_x(), r.winfo_y()
+        if y + h + chrome > bottom:
+            y = max(top, bottom - h - chrome)
+        r.geometry(f"{max(r.winfo_width(), 360)}x{h}+{x}+{y}")
 
     def short(self, p, n=52):
         return p if len(p) <= n else "…" + p[-(n - 1):]
