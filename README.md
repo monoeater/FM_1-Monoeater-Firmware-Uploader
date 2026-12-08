@@ -1,10 +1,10 @@
 # Monoeater Uploader
 
-A small Windows app for swapping firmware on the M-VAVE FM-1. Pick a `.fwsc` from a list, press twice, and the FM-1 comes back as a different instrument while your laptop keeps playing. Made for changing firmware between songs in a live set.
+A lightweight firmware uploader for the M-VAVE FM-1, designed to make it easy to swap between your favourite downloaded firmwares. Keep them in one folder, pick one from the list and press twice.
 
 ![Monoeater Uploader, with Monoeater-glitch armed and waiting for its second press (demo-mode capture)](docs/img/uploader.png)
 
-- **Site:** [monoeater.github.io/FM_1-Monoeater-Firmware-Uploader](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/), with a working copy of the app you can click.
+- **Site:** [monoeater.github.io/FM_1-Monoeater-Firmware-Uploader](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/), with a copy of the app you can click.
 - **Manual:** [on the web](https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual/), or as an [A4 PDF](docs/Monoeater-Uploader-Manual.pdf) to print.
 - **Download:** [the zip](https://github.com/monoeater/FM_1-Monoeater-Firmware-Uploader/archive/refs/heads/main.zip).
 
@@ -14,8 +14,8 @@ A small Windows app for swapping firmware on the M-VAVE FM-1. Pick a `.fwsc` fro
    ```
    py -3.12 -m pip install mido python-rtmidi
    ```
-2. Put your `.fwsc` builds in `firmwares\` (or choose any folder in the app).
-3. Double-click `Monoeater-Uploader.bat`. To try it without the synth: `pyw -3.12 uploader.pyw --demo`.
+2. Put your `.fwsc` files in `firmwares\` (or choose any folder in the app).
+3. Double-click `Monoeater-Uploader.bat`.
 
 ## Keys
 
@@ -39,7 +39,7 @@ A small Windows app for swapping firmware on the M-VAVE FM-1. Pick a `.fwsc` fro
 ## Files
 
 - `uploader.pyw` the app; `fm1_install.py` the installer it uses; `Monoeater-Uploader.bat` the launcher
-- `firmwares/` your builds (ignored by git); `uploader.json` your settings (ignored by git)
+- `firmwares/` your firmware files (ignored by git); `uploader.json` your settings (ignored by git)
 - `docs/` the website and manual, served by GitHub Pages
 
 ## Credits

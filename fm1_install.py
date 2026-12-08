@@ -54,7 +54,7 @@ def is_stock(product):
     return re.fullmatch(r"FM-1_0\d\d", product) is not None and product != "FM-1_099"
 
 EXIT = {"usage": 2, "badpkg": 2, "notfound": 3, "model": 6, "open": 6, "lost": 4, "stopped": 4, "badreq": 4,
-        "noloader": 5, "noreturn": 5, "mismatch": 6}
+        "noloader": 5, "noreturn": 5, "mismatch": 6, "refused": 4}
 
 
 class InstallError(Exception):
@@ -355,6 +355,12 @@ class Updater:
         served, finished, lost = self.serve(dev.link, image, FINISH_CHECK, DELAY["idle_check"],
                                             lambda k, end: step("check", k))
         dev.link.close()
+        if not finished and not lost and served == 0:
+            # it answers the handshake but ignores the upgrade: a firmware running "RAM only" because it didn't
+            # recognise the flash chip (fm1-base before 0xB36014 was accepted), so it can't save scenes either
+            raise InstallError("refused", "the FM-1 ignored the update (its firmware may not recognise this unit's "
+                                          "flash: do its saves fail?). Flash it once with M-Flasher using a build "
+                                          "that accepts the chip; after that this works; nothing was written")
         if not finished:
             raise InstallError("lost" if lost else "stopped",
                                f"the FM-1 {'was disconnected' if lost else 'stopped answering'} after "
