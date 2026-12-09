@@ -5,6 +5,7 @@
 #         F5 rescan + check device, Ctrl+O folder, Ctrl+T always on top.
 #   pyw uploader.pyw            run
 #   pyw uploader.pyw --demo     fake FM-1, to try the app without the synth
+#   Monoeater-Uploader.exe      the packaged build (PyInstaller, see .github/workflows/build.yml)
 import json
 import os
 import queue
@@ -14,7 +15,10 @@ import time
 import tkinter as tk
 from tkinter import filedialog
 
-HERE = os.path.dirname(os.path.abspath(__file__))
+FROZEN = getattr(sys, "frozen", False)          # running as the packaged .exe
+# settings and the firmwares folder live next to the .exe (or the script), never in the .exe's temp folder
+HERE = os.path.dirname(os.path.abspath(sys.executable if FROZEN else __file__))
+BUNDLE = getattr(sys, "_MEIPASS", HERE)         # files packed into the .exe (the icon)
 sys.path.insert(0, HERE)
 import fm1_install as fi  # noqa: E402
 
@@ -206,6 +210,10 @@ class App:
         self.t_start = 0
 
         root.title("Monoeater Uploader" + ("  [demo]" if DEMO else ""))
+        try:
+            root.iconbitmap(os.path.join(BUNDLE, "assets", "icon.ico"))
+        except Exception:
+            pass
         root.configure(bg=C["bg"])
         root.geometry(self.cfg.get("geom", "440x600"))
         root.update_idletasks()
@@ -507,7 +515,31 @@ class App:
         self.root.after(80 if self.busy else 250, self.poll)
 
 
+def selftest():
+    """--selftest: check the packaged build can load its window and MIDI parts; report in selftest.txt"""
+    lines, ok = [f"frozen={FROZEN} here={HERE}"], True
+    try:
+        import mido
+        mido.set_backend("mido.backends.rtmidi")
+        lines.append(f"mido backend {mido.backend.name}, inputs {mido.get_input_names()}")
+    except Exception as e:
+        ok = False
+        lines.append(f"MIDI FAILED: {type(e).__name__}: {e}")
+    try:
+        r = tk.Tk(); r.withdraw(); r.update(); r.destroy()
+        lines.append(f"tk {tk.TkVersion} ok")
+    except Exception as e:
+        ok = False
+        lines.append(f"TK FAILED: {type(e).__name__}: {e}")
+    lines.append("OK" if ok else "FAILED")
+    with open(os.path.join(HERE, "selftest.txt"), "w") as f:
+        f.write("\n".join(lines) + "\n")
+    sys.exit(0 if ok else 1)
+
+
 if __name__ == "__main__":
+    if "--selftest" in sys.argv:
+        selftest()
     os_tweaks()
     root = tk.Tk()
     App(root)

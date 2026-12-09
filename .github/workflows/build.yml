@@ -1,0 +1,72 @@
+# Windows build: one self-contained Monoeater-Uploader.exe (Python, Tk, mido and python-rtmidi inside), made
+# with PyInstaller on GitHub's Windows runner. Every push that touches the app uploads the build as a workflow
+# artifact (Actions > Build > the run > Artifacts); a version tag (v1.0, v1.1, …) also publishes it as a Release.
+name: Build
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+    paths: ["uploader.pyw", "fm1_install.py", "assets/**", ".github/workflows/build.yml"]
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  windows:
+    runs-on: windows-2022
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+
+      - name: Install
+        run: python -m pip install pyinstaller==6.11.1 mido==1.3.3 python-rtmidi==1.5.8
+
+      - name: Build the .exe
+        run: >
+          pyinstaller uploader.pyw --onefile --windowed --noconfirm
+          --name Monoeater-Uploader --icon assets/icon.ico --add-data "assets/icon.ico;assets"
+          --hidden-import mido.backends.rtmidi --collect-binaries rtmidi
+
+      - name: Self-test (window and MIDI parts load)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/Monoeater-Uploader.exe -ArgumentList "--selftest" -Wait -PassThru
+          Get-Content dist/selftest.txt
+          if ($p.ExitCode -ne 0) { exit 1 }
+          Remove-Item dist/selftest.txt
+
+      - name: Package
+        shell: pwsh
+        run: |
+          $d = "package/Monoeater-Uploader"
+          New-Item -ItemType Directory -Force "$d/firmwares" | Out-Null
+          Copy-Item dist/Monoeater-Uploader.exe $d
+          Copy-Item firmwares/README.txt "$d/firmwares/"
+          @(
+            "Monoeater Uploader",
+            "",
+            "Put your .fwsc firmware files in the firmwares folder, then double-click Monoeater-Uploader.exe.",
+            "No Python needed. Windows may show 'Windows protected your PC' the first time:",
+            "click More info, then Run anyway (the app isn't code-signed).",
+            "",
+            "Manual: https://monoeater.github.io/FM_1-Monoeater-Firmware-Uploader/manual/"
+          ) | Set-Content "$d/README.txt"
+          Compress-Archive -Path $d -DestinationPath Monoeater-Uploader-windows.zip -Force
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: Monoeater-Uploader-windows
+          path: package/
+
+      - name: Release (version tags only)
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: |
+            Monoeater-Uploader-windows.zip
+            dist/Monoeater-Uploader.exe

@@ -2,3 +2,7 @@ uploader.json
 __pycache__/
 *.pyc
 firmwares/*.fwsc
+selftest.txt
+dist/
+build/
+*.spec
